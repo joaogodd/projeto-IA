@@ -2,7 +2,14 @@
 
 Projeto da disciplina de Inteligência Artificial: um agente que joga o Jogo da Velha de forma ótima usando **Busca Competitiva**.
 
-> **Status:** em desenvolvimento (Entrega 1: definição e estrutura do projeto).
+> **Status:** em desenvolvimento (Entrega 2: regras do jogo, jogadores humano e aleatório e partida funcionando; a IA ainda não é inteligente).
+
+| Entrega | Conteúdo | Situação |
+|---|---|---|
+| 1 | Definição, diagrama de classes e estrutura | concluída |
+| 2 | Tabuleiro, regras (interface do livro), jogadores humano e aleatório, partida | concluída |
+| 3 | Minimax, Alfa-Beta e Minimax limitado com heurística | a fazer |
+| 4 | Experimentos, resultados e polimento | a fazer |
 
 ## Problema
 
@@ -17,6 +24,19 @@ Construir uma IA que nunca perde no Jogo da Velha (3x3): ela vence sempre que o 
 - **Minimax limitado**: corta a busca numa profundidade máxima e usa uma função heurística, para estudar onde uma IA não ótima falha (efeito horizonte).
 
 O documento de definição, com justificativa e diagrama de classes, está em [`docs/definicao.pdf`](docs/definicao.pdf).
+
+## Organização do código
+
+| Classe | Arquivo | Papel |
+|---|---|---|
+| `Tabuleiro` | `tabuleiro.py` | casas encapsuladas, jogadas válidas, aplicar jogada, vencedor, cheio, cópia |
+| `Jogo` (abstrata) e `JogoDaVelha` | `jogo.py` | interface formal do livro: `estado_inicial`, `jogador_da_vez`, `acoes`, `resultado`, `terminal`, `utilidade` |
+| `Jogador` (abstrata) | `jogadores.py` | contrato `escolher_jogada(jogo, estado)` |
+| `JogadorHumano`, `JogadorAleatorio` | `jogadores.py` | jogador pelo teclado e adversário sem inteligência |
+| `JogadorMinimax`, `JogadorAlfaBeta`, `JogadorMinimaxLimitado` | `jogadores.py` | agentes de busca (esqueletos nesta entrega) |
+| `Heuristica` (abstrata) | `heuristica.py` | função de avaliação para a busca limitada |
+| `ContadorNos` | `contador.py` | conta estados expandidos para comparar os algoritmos |
+| `Partida` | `partida.py` | alterna os jogadores por polimorfismo e registra o histórico |
 
 ## Estrutura do projeto
 
@@ -49,16 +69,40 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Saída atual (Hello World da estrutura):
+O menu oferece **Humano x Aleatório** e **Aleatório x Aleatório**. As casas são numeradas de 1 a 9:
 
 ```
-Jogo da Velha com IA (Minimax e Alfa-Beta)
+=== Jogo da Velha com IA ===
+1. Humano x Aleatório
+2. Aleatório x Aleatório (demonstração)
+0. Sair
+Escolha: 1
+Você quer ser X (começa) ou O? [X/o]: x
 
+Humano (X) contra Aleatório (O)
+Casas livres:
+1 | 2 | 3
+---------
+4 | 5 | 6
+---------
+7 | 8 | 9
+Sua jogada (X), casa de 1 a 9: 5
+
+Humano (X) jogou na casa 5:
   |   |  
 ---------
-  |   |  
+  | X |  
 ---------
   |   |  
+
+Aleatório (O) jogou na casa 8:
+  |   |  
+---------
+  | X |  
+---------
+  | O |  
+...
+Humano (X) venceu!
 ```
 
 ## Testes
@@ -66,6 +110,8 @@ Jogo da Velha com IA (Minimax e Alfa-Beta)
 ```bash
 pytest
 ```
+
+Os testes cobrem: jogadas válidas, erro ao jogar em casa ocupada ou fora do tabuleiro, vitória em todas as linhas, colunas e diagonais, empate, alternância de jogadores, utilidade (+1, -1, 0), entrada do jogador humano e 200 partidas aleatório x aleatório que sempre terminam.
 
 ## Documento de definição
 
