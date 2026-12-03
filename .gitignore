@@ -1,0 +1,22 @@
+# Bytecode e caches do Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Pacotes e builds
+build/
+dist/
+*.egg-info/
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store

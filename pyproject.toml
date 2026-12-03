@@ -1,0 +1,9 @@
+[project]
+name = "jogo-da-velha-ia"
+version = "0.1.0"
+description = "Jogo da Velha com Minimax e poda Alfa-Beta (Busca Competitiva)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
