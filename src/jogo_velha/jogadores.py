@@ -115,6 +115,13 @@ class JogadorMinimax(Jogador):
             raise ValueError("Não há jogadas possíveis: a partida já terminou.")
         return melhor_acao
 
+    def valores_das_jogadas(self, jogo: JogoTabuleiro, estado: Tabuleiro) -> dict[int, float]:
+        """Valor exato de cada jogada possível (útil para explicar a decisão)."""
+        return {
+            acao: self._valor_do_filho(jogo, jogo.resultado(estado, acao), -math.inf)
+            for acao in jogo.acoes(estado)
+        }
+
     def _valor_do_filho(self, jogo: JogoTabuleiro, filho: Tabuleiro,
                         melhor_valor: float) -> float:
         """Valor do estado após uma jogada da raiz (o Minimax não usa melhor_valor)."""
@@ -143,7 +150,18 @@ class JogadorMinimax(Jogador):
            se for a vez do adversário (MIN), devolve o MENOR.
            Cada filho é avaliado recursivamente com profundidade + 1.
         """
-        raise NotImplementedError("Núcleo do Minimax: implementado na Entrega 3.")
+        self._contador.incrementar()
+        if self._teste_de_corte(jogo, estado, profundidade):
+            return self._avaliar(jogo, estado, profundidade)
+        valores = [
+            self._minimax(jogo, jogo.resultado(estado, acao), profundidade + 1)
+            for acao in jogo.acoes(estado)
+        ]
+        return max(valores) if self._vez_de_max(jogo, estado) else min(valores)
+
+    def _vez_de_max(self, jogo: JogoTabuleiro, estado: Tabuleiro) -> bool:
+        """True se quem joga no estado é este agente (MAX)."""
+        return jogo.jogador_da_vez(estado) == self.simbolo
 
 
 class JogadorAlfaBeta(JogadorMinimax):
@@ -169,7 +187,36 @@ class JogadorAlfaBeta(JogadorMinimax):
         3. Nó MIN: simétrico, guarda o menor v, atualiza beta = min(beta, v) e
            para se v <= alfa.
         """
-        raise NotImplementedError("Núcleo do Alfa-Beta: implementado na Entrega 3.")
+        self._contador.incrementar()
+        if self._teste_de_corte(jogo, estado, profundidade):
+            return self._avaliar(jogo, estado, profundidade)
+        if self._vez_de_max(jogo, estado):
+            return self._valor_max(jogo, estado, alfa, beta, profundidade)
+        return self._valor_min(jogo, estado, alfa, beta, profundidade)
+
+    def _valor_max(self, jogo: JogoTabuleiro, estado: Tabuleiro,
+                   alfa: float, beta: float, profundidade: int) -> float:
+        """Nó MAX: maior valor entre os filhos, com corte beta."""
+        valor = -math.inf
+        for acao in jogo.acoes(estado):
+            filho = jogo.resultado(estado, acao)
+            valor = max(valor, self._alfa_beta(jogo, filho, alfa, beta, profundidade + 1))
+            if valor >= beta:
+                return valor
+            alfa = max(alfa, valor)
+        return valor
+
+    def _valor_min(self, jogo: JogoTabuleiro, estado: Tabuleiro,
+                   alfa: float, beta: float, profundidade: int) -> float:
+        """Nó MIN: menor valor entre os filhos, com corte alfa."""
+        valor = math.inf
+        for acao in jogo.acoes(estado):
+            filho = jogo.resultado(estado, acao)
+            valor = min(valor, self._alfa_beta(jogo, filho, alfa, beta, profundidade + 1))
+            if valor <= alfa:
+                return valor
+            beta = min(beta, valor)
+        return valor
 
 
 class JogadorMinimaxLimitado(JogadorAlfaBeta):
