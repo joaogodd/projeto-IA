@@ -2,13 +2,13 @@
 
 Projeto da disciplina de Inteligência Artificial: um agente que joga o Jogo da Velha de forma ótima usando **Busca Competitiva**.
 
-> **Status:** em desenvolvimento (Entrega 2: regras do jogo, jogadores humano e aleatório e partida funcionando; a IA ainda não é inteligente).
+> **Status:** em desenvolvimento (Entrega 3: Minimax, Alfa-Beta e Minimax limitado com heurística funcionando; experimentos e relatório final na Entrega 4).
 
 | Entrega | Conteúdo | Situação |
 |---|---|---|
 | 1 | Definição, diagrama de classes e estrutura | concluída |
 | 2 | Tabuleiro, regras (interface do livro), jogadores humano e aleatório, partida | concluída |
-| 3 | Minimax, Alfa-Beta e Minimax limitado com heurística | a fazer |
+| 3 | Minimax, Alfa-Beta e Minimax limitado com heurística | concluída |
 | 4 | Experimentos, resultados e polimento | a fazer |
 
 ## Problema
@@ -33,10 +33,28 @@ O documento de definição, com justificativa e diagrama de classes, está em [`
 | `Jogo` (abstrata) e `JogoDaVelha` | `jogo.py` | interface formal do livro: `estado_inicial`, `jogador_da_vez`, `acoes`, `resultado`, `terminal`, `utilidade` |
 | `Jogador` (abstrata) | `jogadores.py` | contrato `escolher_jogada(jogo, estado)` |
 | `JogadorHumano`, `JogadorAleatorio` | `jogadores.py` | jogador pelo teclado e adversário sem inteligência |
-| `JogadorMinimax`, `JogadorAlfaBeta`, `JogadorMinimaxLimitado` | `jogadores.py` | agentes de busca (esqueletos nesta entrega) |
-| `Heuristica` (abstrata) | `heuristica.py` | função de avaliação para a busca limitada |
+| `JogadorMinimax`, `JogadorAlfaBeta`, `JogadorMinimaxLimitado` | `jogadores.py` | agentes de busca competitiva |
+| `Heuristica` (abstrata) e `HeuristicaLinhasAbertas` | `heuristica.py` | função de avaliação para a busca limitada |
 | `ContadorNos` | `contador.py` | conta estados expandidos para comparar os algoritmos |
 | `Partida` | `partida.py` | alterna os jogadores por polimorfismo e registra o histórico |
+
+## Como a IA decide
+
+O núcleo fica em [`src/jogo_velha/jogadores.py`](src/jogo_velha/jogadores.py) e segue o pseudocódigo do cap. 5 do livro:
+
+- **`JogadorMinimax._minimax`**: percorre a árvore até os estados terminais. Nos turnos da IA (MAX) fica com o maior valor dos filhos; nos turnos do adversário (MIN), com o menor.
+- **`JogadorAlfaBeta._alfa_beta`**: mesma conta, mas guarda `alfa` (o melhor valor que MAX já tem garantido) e `beta` (o melhor que MIN já tem garantido). Quando um ramo não pode mais mudar a decisão (`valor >= beta` num nó MAX ou `valor <= alfa` num nó MIN), o resto dele é podado. A jogada escolhida é a mesma do Minimax.
+- **`JogadorMinimaxLimitado`**: herda o Alfa-Beta e muda só dois métodos: o teste de corte (para também na profundidade máxima) e a avaliação (usa a `HeuristicaLinhasAbertas` nos estados não terminais). É o H-MINIMAX do livro.
+- A utilidade (+1, -1, 0) é dividida pela profundidade em que o jogo acaba: assim a IA prefere vencer na hora a vencer depois e adia ao máximo uma derrota, sem mudar a ordem vitória > empate > derrota.
+
+Primeira jogada a partir do tabuleiro vazio (mesma escolha, casa 1, valor 0 = empate com jogo perfeito):
+
+| Algoritmo | Nós expandidos | Tempo aproximado |
+|---|---|---|
+| Minimax | 549.945 (a árvore completa do jogo) | 2 s |
+| Alfa-Beta | 20.865 (cerca de 3,8%) | 0,1 s |
+
+Os experimentos completos (vários estados, 200 partidas contra o aleatório, versão limitada contra a completa) entram na Entrega 4.
 
 ## Estrutura do projeto
 
@@ -69,40 +87,45 @@ pip install -r requirements.txt
 python main.py
 ```
 
-O menu oferece **Humano x Aleatório** e **Aleatório x Aleatório**. As casas são numeradas de 1 a 9:
+O menu oferece partidas humano x IA (Alfa-Beta, Minimax, Minimax limitado ou aleatório) e IA x IA. As casas são numeradas de 1 a 9 e, depois de cada jogada de uma IA, aparece quantos nós a busca expandiu. Exemplo de uma partida em que o humano erra e a IA aproveita:
 
 ```
 === Jogo da Velha com IA ===
-1. Humano x Aleatório
-2. Aleatório x Aleatório (demonstração)
+1. Humano x Alfa-Beta (IA perfeita)
+2. Humano x Minimax (sem poda, mais lento)
+3. Humano x Minimax limitado (heurística)
+4. Humano x Aleatório
+5. Alfa-Beta x Alfa-Beta
+6. Aleatório x Alfa-Beta
+7. Minimax limitado x Alfa-Beta
 0. Sair
 Escolha: 1
 Você quer ser X (começa) ou O? [X/o]: x
-
-Humano (X) contra Aleatório (O)
-Casas livres:
-1 | 2 | 3
----------
-4 | 5 | 6
----------
-7 | 8 | 9
-Sua jogada (X), casa de 1 a 9: 5
-
-Humano (X) jogou na casa 5:
-  |   |  
----------
-  | X |  
----------
-  |   |  
-
-Aleatório (O) jogou na casa 8:
-  |   |  
----------
-  | X |  
+...
+Alfa-Beta (O) jogou na casa 3:
+X | X | O
 ---------
   | O |  
+---------
+  |   |  
+(busca expandiu 74 nós)
 ...
-Humano (X) venceu!
+Humano (X) jogou na casa 6:
+X | X | O
+---------
+  | O | X
+---------
+  |   |  
+
+Alfa-Beta (O) jogou na casa 7:
+X | X | O
+---------
+  | O | X
+---------
+O |   |  
+(busca expandiu 21 nós)
+
+Alfa-Beta (O) venceu!
 ```
 
 ## Testes
@@ -112,6 +135,8 @@ pytest
 ```
 
 Os testes cobrem: jogadas válidas, erro ao jogar em casa ocupada ou fora do tabuleiro, vitória em todas as linhas, colunas e diagonais, empate, alternância de jogadores, utilidade (+1, -1, 0), entrada do jogador humano e 200 partidas aleatório x aleatório que sempre terminam.
+
+Testes do núcleo ([`tests/test_busca.py`](tests/test_busca.py)): a IA vence em 1 jogada quando pode e bloqueia a vitória imediata do adversário; Minimax e Alfa-Beta dão o mesmo valor a cada jogada; o Minimax expande exatamente os 549.945 nós da árvore e o Alfa-Beta expande menos; IA x IA termina sempre em empate (com qualquer abertura); o Alfa-Beta nunca perde para o aleatório em 200 partidas (semente fixa). A heurística e a versão limitada têm testes próprios. A suíte completa leva cerca de 20 segundos.
 
 ## Documento de definição
 
