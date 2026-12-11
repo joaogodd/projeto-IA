@@ -1,18 +1,12 @@
-"""Gera o diagrama de classes (PNG) e o documento de definição (PDF) do projeto.
-
-Uso: python docs/gerar_definicao.py
-Requer as bibliotecas de docs/requirements.txt (matplotlib e fpdf2).
-"""
-
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-from fpdf import FPDF  # noqa: E402
-from matplotlib.patches import Rectangle  # noqa: E402
+import matplotlib.pyplot as plt
+from fpdf import FPDF
+from matplotlib.patches import Rectangle
 
 PASTA_DOCS = Path(__file__).parent
 ARQUIVO_DIAGRAMA = PASTA_DOCS / "diagrama_classes.png"
@@ -30,8 +24,6 @@ COR_NUCLEO = "#fdf1dc"
 
 @dataclass
 class CaixaClasse:
-    """Uma classe no diagrama UML: nome, atributos, métodos e posição."""
-
     nome: str
     x: float
     y: float
@@ -69,7 +61,6 @@ class CaixaClasse:
 
 
 def definir_classes() -> dict[str, CaixaClasse]:
-    """Descreve as classes planejadas e onde cada uma fica no desenho."""
     classes = [
         CaixaClasse("Partida", 44, 84, ["- jogadores", "- historico"],
                     ["+ jogar(): resultado"]),
@@ -101,7 +92,6 @@ def definir_classes() -> dict[str, CaixaClasse]:
 
 
 def desenhar_caixa(eixo: plt.Axes, classe: CaixaClasse) -> None:
-    """Desenha a caixa UML com três compartimentos."""
     cor = COR_NUCLEO if classe.nucleo else COR_ABSTRATA if classe.abstrata else COR_CONCRETA
     eixo.add_patch(Rectangle((classe.x, classe.y), classe.largura, classe.altura,
                              facecolor=cor, edgecolor="black", linewidth=1.2))
@@ -118,7 +108,6 @@ def desenhar_caixa(eixo: plt.Axes, classe: CaixaClasse) -> None:
 
 def desenhar_compartimento(eixo: plt.Axes, classe: CaixaClasse, cursor_y: float,
                            linhas: list[str]) -> float:
-    """Desenha a divisória e o texto de um compartimento; devolve o centro da última linha."""
     divisoria_y = cursor_y - ALTURA_LINHA / 2 - MARGEM_CAIXA / 2
     eixo.plot([classe.x, classe.x + classe.largura], [divisoria_y] * 2,
               color="black", linewidth=0.8)
@@ -131,7 +120,6 @@ def desenhar_compartimento(eixo: plt.Axes, classe: CaixaClasse, cursor_y: float,
 
 
 def ligar_heranca(eixo: plt.Axes, filha: CaixaClasse, mae: CaixaClasse) -> None:
-    """Seta de herança (triângulo vazado apontando para a classe mãe)."""
     eixo.annotate("", xy=mae.base, xytext=filha.topo,
                   arrowprops=dict(arrowstyle="-|>,head_width=0.5,head_length=1.0",
                                   facecolor="white", edgecolor="black", linewidth=1.0))
@@ -139,7 +127,6 @@ def ligar_heranca(eixo: plt.Axes, filha: CaixaClasse, mae: CaixaClasse) -> None:
 
 def ligar_associacao(eixo: plt.Axes, origem: tuple[float, float],
                      destino: tuple[float, float], rotulo: str, tracejada: bool = False) -> None:
-    """Seta simples de associação ou dependência, com rótulo no meio."""
     eixo.annotate("", xy=destino, xytext=origem,
                   arrowprops=dict(arrowstyle="->", color="#444444", linewidth=1.0,
                                   linestyle="--" if tracejada else "-"))
@@ -150,7 +137,6 @@ def ligar_associacao(eixo: plt.Axes, origem: tuple[float, float],
 
 
 def gerar_diagrama() -> None:
-    """Desenha todas as classes e relações e salva o PNG."""
     classes = definir_classes()
     figura, eixo = plt.subplots(figsize=(16, 9.5))
     eixo.set_xlim(0, 160)
@@ -185,8 +171,6 @@ def gerar_diagrama() -> None:
 
 
 class DocumentoDefinicao(FPDF):
-    """PDF da Entrega 1 com o texto de definição e o diagrama."""
-
     def __init__(self) -> None:
         super().__init__(orientation="P", unit="mm", format="A4")
         self.add_font("DejaVu", "", str(FONTE_TTF))
@@ -212,7 +196,6 @@ class DocumentoDefinicao(FPDF):
 
 
 def escrever_texto(pdf: DocumentoDefinicao) -> None:
-    """Primeira página: problema, tema, justificativa e plano."""
     pdf.add_page()
     pdf.set_font("DejaVu", "B", 16)
     pdf.cell(0, 9, "Jogo da Velha com Minimax e Poda Alfa-Beta",
@@ -274,7 +257,6 @@ def escrever_texto(pdf: DocumentoDefinicao) -> None:
 
 
 def escrever_diagrama(pdf: DocumentoDefinicao) -> None:
-    """Segunda página: diagrama de classes em paisagem."""
     pdf.add_page(orientation="L")
     pdf.set_font("DejaVu", "B", 12)
     pdf.cell(0, 7, "6. Diagrama de classes (UML simplificado)", new_x="LMARGIN", new_y="NEXT")
@@ -288,7 +270,6 @@ def escrever_diagrama(pdf: DocumentoDefinicao) -> None:
 
 
 def gerar_pdf() -> None:
-    """Monta o PDF completo."""
     pdf = DocumentoDefinicao()
     escrever_texto(pdf)
     escrever_diagrama(pdf)
