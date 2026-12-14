@@ -46,7 +46,7 @@ O venceu!
 pytest
 ```
 
-São 88 testes e levam cerca de 15 segundos.
+São 17 testes (60 casos) e levam cerca de 10 segundos.
 
 ## Algoritmos
 
