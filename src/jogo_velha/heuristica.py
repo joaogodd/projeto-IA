@@ -17,4 +17,8 @@ class HeuristicaLinhasAbertas(Heuristica):
 
     def _linhas_sem(self, estado: Tabuleiro, simbolo: str) -> int:
         casas = estado.casas
-        return sum(simbolo not in (casas[a], casas[b], casas[c]) for a, b, c in LINHAS_VENCEDORAS)
+        total = 0
+        for a, b, c in LINHAS_VENCEDORAS:
+            if simbolo not in (casas[a], casas[b], casas[c]):
+                total += 1
+        return total

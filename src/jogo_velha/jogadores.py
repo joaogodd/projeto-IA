@@ -44,8 +44,12 @@ class JogadorMinimax(Jogador):
         self.contador = ContadorNos()
 
     def escolher_jogada(self, jogo: Jogo, estado: Tabuleiro) -> int:
-        return max(jogo.acoes(estado),
-                   key=lambda acao: self._minimax(jogo, jogo.resultado(estado, acao), 1))
+        melhor_acao, melhor_valor = None, -math.inf
+        for acao in jogo.acoes(estado):
+            valor = self._minimax(jogo, jogo.resultado(estado, acao), 1)
+            if valor > melhor_valor:
+                melhor_acao, melhor_valor = acao, valor
+        return melhor_acao
 
     def _minimax(self, jogo: Jogo, estado: Tabuleiro, profundidade: int) -> float:
         self.contador.incrementar()
@@ -78,17 +82,23 @@ class JogadorAlfaBeta(JogadorMinimax):
         self.contador.incrementar()
         if self._parar(jogo, estado, profundidade):
             return self._avaliar(jogo, estado, profundidade)
-        vez_da_ia = jogo.jogador_da_vez(estado) == self.simbolo
-        for acao in jogo.acoes(estado):
-            valor = self._alfa_beta(jogo, jogo.resultado(estado, acao), alfa, beta,
-                                    profundidade + 1)
-            if vez_da_ia:
+        if jogo.jogador_da_vez(estado) == self.simbolo:
+            valor = -math.inf
+            for acao in jogo.acoes(estado):
+                valor = max(valor, self._alfa_beta(jogo, jogo.resultado(estado, acao),
+                                                   alfa, beta, profundidade + 1))
+                if valor >= beta:
+                    return valor
                 alfa = max(alfa, valor)
-            else:
-                beta = min(beta, valor)
-            if alfa >= beta:
-                break
-        return alfa if vez_da_ia else beta
+            return valor
+        valor = math.inf
+        for acao in jogo.acoes(estado):
+            valor = min(valor, self._alfa_beta(jogo, jogo.resultado(estado, acao),
+                                               alfa, beta, profundidade + 1))
+            if valor <= alfa:
+                return valor
+            beta = min(beta, valor)
+        return valor
 
 
 class JogadorMinimaxLimitado(JogadorAlfaBeta):

@@ -27,7 +27,7 @@ class Tabuleiro:
 
     def vencedor(self) -> str | None:
         for a, b, c in LINHAS_VENCEDORAS:
-            if self._casas[a] == self._casas[b] == self._casas[c] != VAZIO:
+            if self._casas[a] != VAZIO and self._casas[a] == self._casas[b] == self._casas[c]:
                 return self._casas[a]
         return None
 
