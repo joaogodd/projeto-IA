@@ -80,8 +80,8 @@ def definir_classes() -> dict[str, CaixaClasse]:
                     ["+ escolher_jogada(...)", "# _minimax(estado)"], nucleo=True),
         CaixaClasse("JogadorAlfaBeta", 87, 19, [],
                     ["# _alfa_beta(estado, alfa, beta)"], nucleo=True),
-        CaixaClasse("JogadorMinimaxLimitado", 87, 0, ["- profundidade_max", "- heuristica"],
-                    ["# _alfa_beta(..., profundidade)"]),
+        CaixaClasse("JogadorMinimaxLimitado", 87, -5, ["- profundidade_max", "- heuristica"],
+                    ["# _parar(estado, profundidade)", "# _avaliar(estado, profundidade)"]),
         CaixaClasse("ContadorNos", 122, 52, ["- nos_expandidos: int"],
                     ["+ incrementar()", "+ zerar()"]),
         CaixaClasse("Heuristica", 124, 22, [], ["+ avaliar(estado, jogador)"],
@@ -140,7 +140,7 @@ def gerar_diagrama() -> None:
     classes = definir_classes()
     figura, eixo = plt.subplots(figsize=(16, 9.5))
     eixo.set_xlim(0, 160)
-    eixo.set_ylim(-2, 100)
+    eixo.set_ylim(-7, 100)
     eixo.axis("off")
 
     for classe in classes.values():
