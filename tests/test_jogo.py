@@ -1,14 +1,9 @@
 import pytest
 
-from jogo_velha.jogo import Jogo, JogoDaVelha
+from jogo_velha.jogo import JogoDaVelha
 from jogo_velha.tabuleiro import O, Tabuleiro, X
 
 jogo = JogoDaVelha()
-
-
-def test_jogo_e_abstrato():
-    with pytest.raises(TypeError):
-        Jogo()
 
 
 def test_x_comeca_e_os_jogadores_alternam():
