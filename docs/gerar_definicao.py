@@ -62,8 +62,8 @@ class CaixaClasse:
 
 def definir_classes() -> dict[str, CaixaClasse]:
     classes = [
-        CaixaClasse("Partida", 44, 84, ["- jogadores", "- historico"],
-                    ["+ jogar(): resultado"]),
+        CaixaClasse("Partida", 44, 84, ["- jogadores", "+ historico"],
+                    ["+ jogar(): vencedor"]),
         CaixaClasse("Jogo", 2, 54, [],
                     ["+ jogador_da_vez(estado)", "+ acoes(estado)",
                      "+ resultado(estado, acao)", "+ terminal(estado)",
@@ -72,11 +72,11 @@ def definir_classes() -> dict[str, CaixaClasse]:
         CaixaClasse("Tabuleiro", 2, 2, ["- _casas: list[str]"],
                     ["+ jogadas_validas()", "+ aplicar(casa, simbolo)",
                      "+ vencedor()", "+ cheio()", "+ copia()"]),
-        CaixaClasse("Jogador", 62, 60, ["- simbolo"],
+        CaixaClasse("Jogador", 62, 60, ["+ simbolo"],
                     ["+ escolher_jogada(jogo, estado)"], abstrata=True),
         CaixaClasse("JogadorHumano", 36, 38, [], ["+ escolher_jogada(...)"]),
         CaixaClasse("JogadorAleatorio", 60, 38, [], ["+ escolher_jogada(...)"]),
-        CaixaClasse("JogadorMinimax", 87, 38, ["- contador: ContadorNos"],
+        CaixaClasse("JogadorMinimax", 87, 38, ["+ contador: ContadorNos"],
                     ["+ escolher_jogada(...)", "# _minimax(estado)"], nucleo=True),
         CaixaClasse("JogadorAlfaBeta", 87, 19, [],
                     ["# _alfa_beta(estado, alfa, beta)"], nucleo=True),
