@@ -62,31 +62,17 @@ class CaixaClasse:
 
 def definir_classes() -> dict[str, CaixaClasse]:
     classes = [
-        CaixaClasse("Partida", 44, 84, ["- jogadores", "+ historico"],
-                    ["+ jogar(): vencedor"]),
-        CaixaClasse("Jogo", 2, 54, [],
-                    ["+ jogador_da_vez(estado)", "+ acoes(estado)",
-                     "+ resultado(estado, acao)", "+ terminal(estado)",
-                     "+ utilidade(estado, jogador)"], abstrata=True),
-        CaixaClasse("JogoDaVelha", 5, 36, [], ["(implementa a interface Jogo)"]),
-        CaixaClasse("Tabuleiro", 2, 2, ["- _casas: list[str]"],
-                    ["+ jogadas_validas()", "+ aplicar(casa, simbolo)",
-                     "+ vencedor()", "+ cheio()", "+ copia()"]),
-        CaixaClasse("Jogador", 62, 60, ["+ simbolo"],
-                    ["+ escolher_jogada(jogo, estado)"], abstrata=True),
-        CaixaClasse("JogadorHumano", 36, 38, [], ["+ escolher_jogada(...)"]),
-        CaixaClasse("JogadorAleatorio", 60, 38, [], ["+ escolher_jogada(...)"]),
-        CaixaClasse("JogadorMinimax", 87, 38, ["+ contador: ContadorNos"],
-                    ["+ escolher_jogada(...)", "# _minimax(estado)"], nucleo=True),
-        CaixaClasse("JogadorAlfaBeta", 87, 19, [],
-                    ["# _alfa_beta(estado, alfa, beta)"], nucleo=True),
-        CaixaClasse("JogadorMinimaxLimitado", 87, -5, ["- profundidade_max", "- heuristica"],
-                    ["# _parar(estado, profundidade)", "# _avaliar(estado, profundidade)"]),
-        CaixaClasse("ContadorNos", 122, 52, ["- nos_expandidos: int"],
-                    ["+ incrementar()", "+ zerar()"]),
-        CaixaClasse("Heuristica", 124, 22, [], ["+ avaliar(estado, jogador)"],
-                    abstrata=True),
-        CaixaClasse("HeuristicaLinhasAbertas", 122, 4, [], ["+ avaliar(...)"]),
+        CaixaClasse("Tabuleiro", 4, 50, ["- _casas: list[str]"],
+                    ["+ livres()", "+ jogar(casa, simbolo)", "+ desfazer(casa)",
+                     "+ vencedor()", "+ terminou()"]),
+        CaixaClasse("Jogador", 70, 66, ["+ simbolo", "+ adversario"],
+                    ["+ escolher(tabuleiro)"], abstrata=True),
+        CaixaClasse("JogadorHumano", 40, 40, [], ["+ escolher(tabuleiro)"]),
+        CaixaClasse("JogadorAleatorio", 68, 40, [], ["+ escolher(tabuleiro)"]),
+        CaixaClasse("JogadorMinimax", 99, 36, ["+ nos: int"],
+                    ["+ escolher(tabuleiro)", "+ minimax(...)", "+ pontuacao(...)"], nucleo=True),
+        CaixaClasse("JogadorAlfaBeta", 99, 12, [],
+                    ["+ escolher(tabuleiro)", "+ alfa_beta(..., alfa, beta)"], nucleo=True),
     ]
     return {classe.nome: classe for classe in classes}
 
@@ -140,28 +126,18 @@ def gerar_diagrama() -> None:
     classes = definir_classes()
     figura, eixo = plt.subplots(figsize=(16, 9.5))
     eixo.set_xlim(0, 160)
-    eixo.set_ylim(-7, 100)
+    eixo.set_ylim(5, 90)
     eixo.axis("off")
 
     for classe in classes.values():
         desenhar_caixa(eixo, classe)
 
-    for filha, mae in [("JogoDaVelha", "Jogo"), ("JogadorHumano", "Jogador"),
-                       ("JogadorAleatorio", "Jogador"), ("JogadorMinimax", "Jogador"),
-                       ("JogadorAlfaBeta", "JogadorMinimax"),
-                       ("JogadorMinimaxLimitado", "JogadorAlfaBeta"),
-                       ("HeuristicaLinhasAbertas", "Heuristica")]:
+    for filha, mae in [("JogadorHumano", "Jogador"), ("JogadorAleatorio", "Jogador"),
+                       ("JogadorMinimax", "Jogador"), ("JogadorAlfaBeta", "JogadorMinimax")]:
         ligar_heranca(eixo, classes[filha], classes[mae])
 
-    partida = classes["Partida"]
-    ligar_associacao(eixo, partida.esquerda, classes["Jogo"].topo, "usa")
-    ligar_associacao(eixo, partida.direita, classes["Jogador"].topo, "2 jogadores")
-    ligar_associacao(eixo, classes["JogoDaVelha"].base, classes["Tabuleiro"].topo,
-                     "estado", tracejada=True)
-    ligar_associacao(eixo, classes["JogadorMinimax"].direita,
-                     classes["ContadorNos"].esquerda, "conta nós")
-    ligar_associacao(eixo, classes["JogadorMinimaxLimitado"].direita,
-                     classes["Heuristica"].esquerda, "avalia")
+    ligar_associacao(eixo, classes["Jogador"].esquerda, classes["Tabuleiro"].direita,
+                     "joga no", tracejada=True)
 
     eixo.set_title("Jogo da Velha com IA: diagrama de classes (UML simplificado)",
                    fontsize=13, fontweight="bold")
@@ -222,33 +198,27 @@ def escrever_texto(pdf: DocumentoDefinicao) -> None:
         "busca completa roda em segundos e permite verificar que a IA é de fato ótima.",
         "Com o mesmo problema dá para comparar Minimax puro e Alfa-Beta de forma objetiva: "
         "ambos escolhem jogadas de mesmo valor, mas o Alfa-Beta expande bem menos nós.",
-        "Uma versão com profundidade limitada e função heurística mostra as limitações reais "
-        "da busca (efeito horizonte, heurística fraca), o que alimenta a seção de falhas do "
-        "relatório final.",
         "As regras são simples, então o esforço vai para a corretude do algoritmo e para a "
         "qualidade do código, que é o foco da avaliação.",
     ])
 
     pdf.titulo_secao("4. Organização do código (POO)")
     pdf.topicos([
-        "Jogo (classe abstrata) segue a interface formal do livro: jogador_da_vez, acoes, "
-        "resultado, terminal e utilidade. JogoDaVelha implementa essa interface usando a "
-        "classe Tabuleiro, que encapsula as casas.",
-        "Jogador (classe abstrata) define escolher_jogada. As subclasses (humano, aleatório, "
-        "Minimax, Alfa-Beta e Minimax limitado) são intercambiáveis por polimorfismo: a "
-        "Partida não sabe qual tipo de jogador está usando.",
-        "JogadorAlfaBeta herda de JogadorMinimax e sobrescreve apenas a busca; "
-        "JogadorMinimaxLimitado herda do Alfa-Beta e acrescenta profundidade máxima e uma "
-        "Heuristica (classe abstrata, com HeuristicaLinhasAbertas como implementação).",
-        "ContadorNos registra os estados expandidos para comparar os algoritmos.",
+        "Todo o código fica em jogo_velha.py. Tabuleiro encapsula as 9 casas: elas só mudam "
+        "pelos métodos jogar e desfazer, e jogar recusa casa ocupada.",
+        "Jogador (classe abstrata) define escolher. As subclasses (humano, aleatório, Minimax "
+        "e Alfa-Beta) são intercambiáveis por polimorfismo: a função jogar_partida chama "
+        "escolher sem saber qual tipo de jogador está usando.",
+        "JogadorAlfaBeta herda de JogadorMinimax e sobrescreve apenas a escolha e a busca, "
+        "reaproveitando o contador de nós e a pontuação dos finais de jogo.",
     ])
 
     pdf.titulo_secao("5. Ferramentas e plano")
     pdf.paragrafo(
         "Python 3.10+, apenas biblioteca padrão no código do jogo, pytest para os testes de "
         "unidade e Git/GitHub para o versionamento. Entregas: (1) definição e estrutura; "
-        "(2) tabuleiro, regras, jogadores humano e aleatório e partida; (3) Minimax, "
-        "Alfa-Beta e versão limitada com heurística; (4) experimentos, resultados e "
+        "(2) tabuleiro, jogadores humano e aleatório e partida; (3) Minimax e "
+        "Alfa-Beta; (4) experimentos, resultados e "
         "polimento.")
 
     pdf.titulo_secao("Referência")
